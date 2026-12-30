@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6f6f9">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Fission">
+<meta name="referrer" content="no-referrer">
+<title>Fission Local · Separar pistas</title>
+<link rel="icon" href="./mark.svg">
+<link rel="apple-touch-icon" href="./icon-180.png">
+<link rel="manifest" href="./app.webmanifest">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+<symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></symbol>
+<symbol id="helpIcon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4 2c-1 .6-1.5 1-1.5 2M12 16h.01"/></symbol>
+<symbol id="downloadIcon" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></symbol>
+<symbol id="chip" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="3"/><path d="M9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/><rect x="9" y="9" width="6" height="6" rx="1"/></symbol>
+<symbol id="file" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zm0 0v6h6M8 14v2m4-4v6m4-4v2"/></symbol>
+<symbol id="storageIcon" viewBox="0 0 24 24"><path d="M3 14 6 5h12l3 9"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 16.5h.01m3 0h.01"/></symbol>
+</defs></svg>
+<header><nav>
+  <div class="brand"><img src="./mark.svg" width="36" height="36" alt="">Fission <span>Local</span></div>
+  <span class="private"><svg><use href="#lock"/></svg>Audio privado</span>
+  <button id="help" class="plain"><svg><use href="#helpIcon"/></svg>Guía</button>
+</nav></header>
+<main>
+  <div id="install" hidden><span>En iPad, añade la app a la pantalla de inicio <strong>antes de descargar el modelo</strong>. Abre la app desde su icono.</span> <button class="link" id="guide">Cómo instalar</button></div>
+  <div class="intro">
+    <h1>Separar pistas</h1>
+    <p>Extrae cuatro pistas estéreo sin subir tu audio a internet.</p>
+  </div>
+  <div class="notice" role="status" id="notice" hidden></div>
+  <div class="layout">
+   <div class="left">
+    <section class="card session">
+      <div id="empty" class="drop">
+        <canvas id="wave" aria-hidden="true"></canvas>
+        <h2>Elige tu audio</h2>
+        <p>WAV, MP3, M4A y otros formatos compatibles</p>
+        <button class="primary" id="pick"><svg><use href="#plus"/></svg>Elegir archivo</button>
+      </div>
+      <div id="project" hidden>
+        <div class="spread"><span class="kicker" id="status">Proyecto</span><button class="link" id="new">+ Nuevo audio</button></div>
+        <h2 id="filename"></h2>
+        <p id="meta"></p>
+        <div class="spread detail"><span id="position"></span><strong id="percent"></strong></div>
+        <progress id="jobBar" max="1" value="0"></progress>
+        <div class="row" id="phase"></div>
+        <small id="eta"></small><small id="peak" hidden></small>
+        <div class="actions" id="actions">
+          <button class="primary" id="start">Separar pistas</button>
+          <button class="secondary" id="one">Solo una ventana</button>
+        </div>
+        <p id="hint"></p>
+        <button id="backup" class="link"><svg><use href="#downloadIcon"/></svg>Crear copia del avance</button>
+      </div>
+      <div class="tracks" id="tracks"></div>
+    </section>
+    <div class="below" id="options">
+      <label class="switch"><input id="compact" type="checkbox" checked><span></span>Memoria reducida</label>
+      <p id="mode"></p>
+    </div>
+    <button id="recover" class="link"><svg><use href="#file"/></svg>Abrir una copia .fission</button>
+    <section id="history" hidden>
+      <div class="spread"><h2>Mis proyectos</h2><button class="link" id="add">+ Nuevo</button></div>
+      <div id="projects"></div>
+    </section>
+   </div>
+   <aside>
+    <section class="card model">
+      <div class="spread"><h2><svg><use href="#chip"/></svg>Modelo</h2><span class="badge" id="modelStatus">Local</span></div>
+      <h3>Stem Fission <span>v1-Large</span></h3>
+      <div class="spec"><strong>Highest</strong><span>3 pasadas</span><span>Solape ×4</span></div>
+      <progress id="modelBar" value="0" max="1"></progress>
+      <div class="spread" id="modelInfo">Leyendo almacenamiento…</div>
+      <button class="primary wide" id="download"><svg><use href="#downloadIcon"/></svg><span>Descargar modelo</span></button>
+      <button class="secondary wide" id="test">Comprobar dispositivo</button>
+      <details><summary>Gestionar pesos</summary>
+        <p>Si la descarga falla, guarda los cuatro archivos oficiales en Archivos e impórtalos aquí.</p>
+        <div class="links" id="links"></div>
+        <button class="link" id="local">Importar .pt</button>
+        <button class="link" id="verify">Verificar</button>
+        <button class="link danger" id="clear">Borrar pesos</button>
+      </details>
+    </section>
+    <section class="card machine">
+      <h2><svg><use href="#storageIcon"/></svg>Este dispositivo</h2>
+      <dl>
+       <div><dt>WebGPU</dt><dd id="gpu">Comprobando…</dd></div>
+       <div><dt>Espacio disponible</dt><dd id="storage">—</dd></div>
+       <div><dt>Datos locales</dt><dd id="persist">—</dd></div>
+       <div><dt>App sin conexión</dt><dd id="offline">—</dd></div>
+      </dl>
+      <button class="link" id="protect" hidden>Solicitar almacenamiento persistente</button>
+    </section>
+   </aside>
+  </div>
+  <footer>Fission Local · Versión experimental <span id="version"></span> · <a href="https://github.com/facebookresearch/stem-fission" target="_blank" rel="noopener">Modelo de Meta</a></footer>
+</main>
+<div class="busy" id="busy" hidden>
+  <div class="work"><strong id="message"></strong><progress id="workBar" max="1" value="0"></progress></div>
+  <button id="pause" class="secondary">Pausar</button>
+</div>
+<dialog id="archive">
+  <form method="dialog"><button class="plain close" aria-label="Cerrar">×</button></form>
+  <h2>Copia del proyecto</h2>
+  <p id="archiveInfo"></p>
+  <p>Incluye tu audio y el último paso guardado. Los pesos se descargan aparte.</p>
+  <a id="saveBackup" class="primary">Guardar en Archivos</a>
+</dialog>
+<input type="file" id="backupInput" hidden>
+<dialog id="modal">
+  <form method="dialog"><button class="plain close" aria-label="Cerrar">×</button></form>
+  <h2>Fission en tu iPad</h2>
+  <ol>
+   <li>En Safari con iPadOS 26 o posterior, pulsa <b>Compartir → Añadir a pantalla de inicio</b>. Activa «Abrir como app web» si aparece. Abre Fission desde su icono.</li>
+   <li>Pulsa <b>Comprobar dispositivo</b>. La prueba confirma el acceso a WebGPU y al almacenamiento. La separación completa necesita más memoria.</li>
+   <li>Descarga los 4,14 GB del modelo con una conexión estable. Mantén varios GB libres para el audio. Los pesos proceden de Hugging Face y se verifican por bloques.</li>
+   <li>Elige un audio. Para conservar la frecuencia original y reducir la memoria, usa WAV PCM o flotante. Los archivos comprimidos se decodifican a 44,1 kHz.</li>
+   <li>Empieza por <b>Solo una ventana</b>. Guarda una ventana con las tres pasadas por pista y mide el tiempo. El resto se procesa con «Continuar». Para 4 minutos hay 123 ventanas y el trabajo podría durar muchas horas.</li>
+   <li>Mantén la app visible y el iPad conectado a la corriente. Si iPadOS la suspende o la cierra, vuelve al mismo icono y pulsa <b>Continuar</b>. Se repite el paso sin terminar. No se procesa con la app cerrada.</li>
+   <li>En pausa, <b>Crear copia del avance</b> permite guardar un archivo .fission. Usa <b>Abrir una copia</b> si se pierden los datos locales.</li>
+   <li>Guarda cada archivo WAV en Archivos. No borres los datos del sitio. iPadOS puede liberar el almacenamiento local, especialmente si hay poco espacio.</li>
+  </ol>
+  <p>Proyecto independiente y experimental. El audio permanece en el dispositivo. La versión web puede dar resultados distintos de PyTorch. La memoria y la velocidad reales dependen de Safari.</p>
+</dialog>
+<input type="file" id="audio" accept="audio/*,.wav,.mp3,.m4a,.flac,.aif,.aiff,.ogg" hidden>
+<input type="file" id="files" multiple hidden>
+<noscript>Activa JavaScript para usar esta aplicación.</noscript>
+<script type="module" src="./app.js"></script>
+</body>
+</html>
